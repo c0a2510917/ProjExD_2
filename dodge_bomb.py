@@ -29,7 +29,7 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
     return yoko, tate
 
 
-def gameover(screen: pg.Surface) -> None:
+def gameover(screen: pg.Surface) -> None:  # 演習1：ゲームオーバー画面
     bk_bg_img = pg.Surface((WIDTH, HEIGHT))  # 空のSurfaceの作成（black_back_ground）
     bk_bg_img = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)  # pg.SRCALPHA を指定すると、Surfaceでピクセルごとの透明度を扱える
     pg.draw.rect(bk_bg_img, (0, 0, 0, 100), (0, 0, WIDTH, HEIGHT))
@@ -59,6 +59,19 @@ def gameover(screen: pg.Surface) -> None:
     time.sleep(5)
 
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:  # 演習2：爆弾の拡大，加速
+    bb_imgs = list()
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        bb_img.set_colorkey((0, 0, 0))
+
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        bb_imgs.append(bb_img)
+    bb_accs = [a for a in range(1,11)]
+
+    return bb_imgs, bb_accs
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -76,6 +89,10 @@ def main():
     vx, vy = +5, +5  # 爆弾の速度
     clock = pg.time.Clock()
     tmr = 0
+
+    # 演習2
+    bb_imgs, bb_accs = init_bb_imgs()
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
@@ -84,6 +101,13 @@ def main():
             print("Game Over")
             gameover(screen)
             return  # ゲームオーバー
+
+        avx = vx*bb_accs[min(tmr//100, 9)]
+        avy = vy*bb_accs[min(tmr//100, 9)]
+        bb_img = bb_imgs[min(tmr//100, 9)]
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
+
         screen.blit(bg_img, [0, 0]) 
 
         key_lst = pg.key.get_pressed()
@@ -106,7 +130,7 @@ def main():
             # 縦か横のどちらかがはみ出ていたら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 更新前に戻す
         
-        bb_rct.move_ip(vx, vy)
+        bb_rct.move_ip(avx, avy)
         yoko, tate = check_bound(bb_rct)  # 爆弾のはみ出し判定
         if not yoko:
             vx *= -1
