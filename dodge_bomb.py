@@ -1,3 +1,4 @@
+import time
 import os
 import random
 import sys
@@ -28,10 +29,40 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
     return yoko, tate
 
 
+def gameover(screen: pg.Surface) -> None:
+    bk_bg_img = pg.Surface((WIDTH, HEIGHT))  # 空のSurfaceの作成（black_back_ground）
+    bk_bg_img = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)  # pg.SRCALPHA を指定すると、Surfaceでピクセルごとの透明度を扱える
+    pg.draw.rect(bk_bg_img, (0, 0, 0, 100), (0, 0, WIDTH, HEIGHT))
+
+    # フォントSurfaceの作成と配置
+    font = pg.font.Font(None, 80)
+    txt = font.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect()
+    txt_rct.center = WIDTH//2, HEIGHT//2
+    bk_bg_img.blit(txt, txt_rct)
+
+    # こうかとんの配置
+    kk_cry_img = pg.image.load("fig/8.png")
+    kk_cry_img = pg.transform.rotozoom(kk_cry_img, 0, 1)
+    kk_cry_rct = kk_cry_img.get_rect()
+    # 左側の配置
+    kk_cry_rct.centery = HEIGHT // 2
+    kk_cry_rct.right = txt_rct.left - 10
+    bk_bg_img.blit(kk_cry_img, kk_cry_rct)
+    # 右側の配置
+    kk_cry_rct.left = txt_rct.right + 10
+    bk_bg_img.blit(kk_cry_img, kk_cry_rct)
+
+    screen.blit(bk_bg_img, [0, 0])
+
+    pg.display.update()
+    time.sleep(5)
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
-    bg_img = pg.image.load("fig/pg_bg.jpg")    
+    bg_img = pg.image.load("fig/pg_bg.jpg")  
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
@@ -41,6 +72,7 @@ def main():
     bb_rct = bb_img.get_rect()  # 爆弾Rectの取得
     bb_rct.centerx = random.randint(0, WIDTH)  # 爆弾の初期横座標
     bb_rct.centery = random.randint(0, HEIGHT)  # 爆弾の初期縦座標
+    # bb_rct.center = 200, 100  #Debug用
     vx, vy = +5, +5  # 爆弾の速度
     clock = pg.time.Clock()
     tmr = 0
@@ -50,6 +82,7 @@ def main():
                 return
         if kk_rct.colliderect(bb_rct):  # こうかとんが爆弾とぶつかったら
             print("Game Over")
+            gameover(screen)
             return  # ゲームオーバー
         screen.blit(bg_img, [0, 0]) 
 
