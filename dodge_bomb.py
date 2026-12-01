@@ -30,6 +30,13 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
 
 
 def gameover(screen: pg.Surface) -> None:  # 演習1：ゲームオーバー画面
+    """
+    引数：screen Surface
+    戻り値：なし
+    機能：
+    画面のブラックアウト，GameOverの表示，
+    こうかとんの表示，5秒後に自動的に終了する
+    """
     bk_bg_img = pg.Surface((WIDTH, HEIGHT))  # 空のSurfaceの作成（black_back_ground）
     bk_bg_img = pg.Surface((WIDTH, HEIGHT), pg.SRCALPHA)  # pg.SRCALPHA を指定すると、Surfaceでピクセルごとの透明度を扱える
     pg.draw.rect(bk_bg_img, (0, 0, 0, 100), (0, 0, WIDTH, HEIGHT))
@@ -60,6 +67,12 @@ def gameover(screen: pg.Surface) -> None:  # 演習1：ゲームオーバー画�
 
 
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:  # 演習2：爆弾の拡大，加速
+    """
+    引数：なし
+    戻り値：タプル（爆弾のサイズlist，爆弾の加速度list）
+    爆弾のサイズlist：サイズをr倍したpg.Surfaceを格納list
+    爆弾の加速度list：1～10までのint型を格納したlist
+    """
     bb_imgs = list()
     for r in range(1, 11):
         bb_img = pg.Surface((20*r, 20*r))
@@ -90,7 +103,7 @@ def main():
     clock = pg.time.Clock()
     tmr = 0
 
-    # 演習2
+    # 演習2 init_bb_imgs()の呼び出し
     bb_imgs, bb_accs = init_bb_imgs()
 
     while True:
